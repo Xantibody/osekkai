@@ -344,8 +344,10 @@ URL lines, leftovers and question included: the record keeps all of it,
 and `osekkai record check` lints it again at hand-over. The closing URL
 lines and the one-line question after them are not counted toward the
 last section.
-Exit 0 means hand over. Each finding names the rule; this is how to fix
-each:
+Exit 0 is not yet hand-over: reread as the reader the sentences changed
+for the lint and log it as `reread:`. Of 106 logs, 56 fixed something
+for the lint and none read it again. Each finding names the rule; this
+is how to fix each:
 
 | rule | fix |
 | --- | --- |
@@ -424,6 +426,7 @@ the closing question.
 - diagram: <rendered and checked | not rendered, and why — only when there is one>
 - reader-pass: <N questions; M answered in the text; the rest not needed, and why | not run, and why>
 - lint: <osekkai clean on first run | N findings, fixed>; <lint-body the same, or not run>
+- reread: <what rereading the lint's fixes changed | nothing changed | no fix was made>
 - urls: <the URL lines handed over | none: nothing remote>
 
 ## Delivered
