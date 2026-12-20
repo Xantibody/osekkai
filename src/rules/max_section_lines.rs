@@ -17,7 +17,7 @@ use markdown::mdast::Node;
 use regex::Regex;
 
 use super::Finding;
-use crate::doc::{rendered_lines, start, Document};
+use crate::doc::{plain_text, rendered_lines, start, Document};
 
 /// `![alt](url)`, `![alt][ref]` and `<img ...>`.
 static IMAGE: LazyLock<Regex> = LazyLock::new(|| {
@@ -83,11 +83,11 @@ fn counted_lines(doc: &Document, block: &Node) -> usize {
 }
 
 /// Index of the first block of the closing, `blocks.len()` when the document
-/// has none. A last paragraph with no URL paragraph before it is body text.
+/// has none. A last paragraph is the closing question only when it ends with
+/// a question mark and URL paragraphs come before it; anything else there is
+/// body text, however short.
 fn closing_start(blocks: &[Node]) -> usize {
-    let question = blocks
-        .last()
-        .is_some_and(|b| matches!(b, Node::Paragraph(_)) && !is_bare_urls(b));
+    let question = blocks.last().is_some_and(is_question);
     let urls_end = blocks.len() - usize::from(question);
     let urls = blocks[..urls_end]
         .iter()
@@ -116,6 +116,11 @@ fn is_bare_urls(block: &Node) -> bool {
         Node::Break(_) => true,
         _ => false,
     }) && urls > 0
+}
+
+/// A paragraph whose text ends with a question mark.
+fn is_question(block: &Node) -> bool {
+    matches!(block, Node::Paragraph(_)) && plain_text(block).trim_end().ends_with(['？', '?'])
 }
 
 fn is_heading(node: &Node) -> bool {
