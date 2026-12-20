@@ -342,8 +342,7 @@ lint judges the structure alone, for text written without this skill.
 Lint the draft with everything the reader will see in it, the closing
 URL lines, leftovers and question included: the record keeps all of it,
 and `osekkai record check` lints it again at hand-over. The closing URL
-lines and the one-line question after them are not counted toward the
-last section.
+lines and the one-line question after them add no lines to a section.
 Exit 0 is not yet hand-over: reread as the reader the sentences changed
 for the lint and log it as `reread:`. Of 106 logs, 56 fixed something
 for the lint and none read it again. Each finding names the rule; this
