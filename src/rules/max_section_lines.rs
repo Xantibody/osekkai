@@ -6,6 +6,10 @@
 //! Code blocks and images are not counted. A diagram or a screenshot is taken
 //! in at a glance however many source lines it spans, and counting them made
 //! writers drop nodes and sentences until the number passed.
+//!
+//! The closing of a report is not counted either: the bare URL lines the
+//! hand-over puts last, and the one question that may follow them, close the
+//! document and not its last section.
 
 use std::sync::LazyLock;
 
@@ -27,13 +31,14 @@ pub const ID: &str = "max-section-lines";
 const MAX_LINES: usize = 13;
 
 pub(super) fn limit() -> String {
-    format!("1 節は {MAX_LINES} 行まで（見た目の行数。コードブロックと画像は数えない）")
+    format!("1 節は {MAX_LINES} 行まで（見た目の行数。コードブロック、画像、文書の最後に置く URL の行とそのあとの問いは数えない）")
 }
 
 pub fn check(doc: &Document, out: &mut Vec<Finding>) {
     let Some(blocks) = doc.root.children() else {
         return;
     };
+    let blocks = &blocks[..closing_start(blocks)];
     let mut i = 0;
     while i < blocks.len() {
         let head = &blocks[i];
@@ -75,6 +80,42 @@ fn counted_lines(doc: &Document, block: &Node) -> usize {
         .filter(|line| line.chars().any(|c| !c.is_whitespace() && c != '|'))
         .map(|line| rendered_lines(&line))
         .sum()
+}
+
+/// Index of the first block of the closing, `blocks.len()` when the document
+/// has none. A last paragraph with no URL paragraph before it is body text.
+fn closing_start(blocks: &[Node]) -> usize {
+    let question = blocks
+        .last()
+        .is_some_and(|b| matches!(b, Node::Paragraph(_)) && !is_bare_urls(b));
+    let urls_end = blocks.len() - usize::from(question);
+    let urls = blocks[..urls_end]
+        .iter()
+        .rev()
+        .take_while(|b| is_bare_urls(b))
+        .count();
+    if urls == 0 {
+        blocks.len()
+    } else {
+        urls_end - urls
+    }
+}
+
+/// A paragraph that holds nothing but URLs written bare, one or more.
+fn is_bare_urls(block: &Node) -> bool {
+    let Node::Paragraph(paragraph) = block else {
+        return false;
+    };
+    let mut urls = 0;
+    paragraph.children.iter().all(|child| match child {
+        Node::Link(link) => {
+            urls += 1;
+            matches!(link.children.as_slice(), [Node::Text(t)] if t.value == link.url)
+        }
+        Node::Text(t) => t.value.trim().is_empty(),
+        Node::Break(_) => true,
+        _ => false,
+    }) && urls > 0
 }
 
 fn is_heading(node: &Node) -> bool {

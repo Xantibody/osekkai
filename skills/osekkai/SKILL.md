@@ -309,7 +309,9 @@ osekkai lint --require-state <file>
 lint judges the structure alone, for text written without this skill.
 Lint the draft with everything the reader will see in it, the closing
 URL lines, leftovers and question included: the record keeps all of it,
-and `osekkai record check` lints it again at hand-over.
+and `osekkai record check` lints it again at hand-over. The closing URL
+lines and the question after them are not counted toward the last
+section.
 Exit 0 means hand over. Each finding names the rule; this is how to fix
 each:
 
