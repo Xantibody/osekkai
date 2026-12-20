@@ -59,15 +59,19 @@ pub fn check(doc: &Document, out: &mut Vec<Finding>) {
     }
 }
 
-/// Rendered lines of a block, leaving out code blocks and every line that
-/// holds nothing but images (a table row of screenshots included).
+/// Rendered lines of a block, leaving out code blocks, every line that holds
+/// nothing but images (a table row of screenshots included) and the
+/// delimiter row under a table's header, which a renderer draws as a rule.
 fn counted_lines(doc: &Document, block: &Node) -> usize {
     if matches!(block, Node::Code(_)) {
         return 0;
     }
+    let delimiter_row = matches!(block, Node::Table(_)).then_some(1);
     doc.visible_source(block)
         .lines()
-        .map(|line| IMAGE.replace_all(line, ""))
+        .enumerate()
+        .filter(|(i, _)| Some(*i) != delimiter_row)
+        .map(|(_, line)| IMAGE.replace_all(line, ""))
         .filter(|line| line.chars().any(|c| !c.is_whitespace() && c != '|'))
         .map(|line| rendered_lines(&line))
         .sum()
