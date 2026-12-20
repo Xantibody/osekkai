@@ -231,6 +231,20 @@ The author's own order:
    - Reread the reader line in the record: what it says the reader
      needs (the push command, the leftovers) is in the text.
 
+   Then read for what is missing; the lint sees only the long side.
+   Across seventy-nine records the rounds raised thirteen points: five
+   said something was missing or vague, none that the text was long.
+   What they asked for, each worth one pass:
+   - Something the change stores or sends is shown by one example:
+     where it is kept and what one entry holds. 「JSON で書く」 left the
+     reader to build the shape.
+   - A connection names its other end. 「S3 互換のクライアントで取れる」
+     was read as any S3-compatible service.
+   - An error says what happened and what to check next; a status
+     number alone says neither.
+   - The reason for a recommendation is one the other options do not
+     share. A merit they all have is no reason.
+
    Do this again after every round of feedback, not only on
    the first draft: a fix made at the pointed-out line changes what the
    other sections mean. In the author's record two rounds of local fixes
@@ -243,6 +257,8 @@ The author's own order:
   still one bullet when it is one point.
 - Prefer the clipped ending (「問題なし」, 「推奨」) over full sentences.
 - Compress by default; add only when the reader cannot follow without it.
+  What they would have to work out themselves — a stored format, the
+  other end of a connection, why this option — is not compressed away.
 - One word per thing. A synonym reads as a second thing.
 - When the same explanation appears twice, merge the two places or split
   them so each says it once.
