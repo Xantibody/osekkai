@@ -440,12 +440,12 @@ said and what changed for it:
 ```markdown
 ## Round 2
 
-- feedback: <what the reader said, as close to their words as possible>
+- feedback: <what the reader said, as close to their words as possible; one line per point>
 - learned: <the general mistake behind it, if there is one>
 
 ### Log
 
-- <what changed, in the order it happened>
+- <what changed for each point, in the order it happened>
 - lint: <as in the first log>
 
 ### Delivered
@@ -479,6 +479,12 @@ far more often. So:
 - Feedback not from the reader is tagged:
   `- feedback (reviewer): …`, `- feedback (review agent): …`.
 - When a feedback names a mistake, `learned:` is never left empty.
+- A feedback with two points is two `feedback:` lines, and the round's
+  log says what changed for each. One round fixed the fact the reader
+  corrected and left their 「って何?」 unanswered.
+- 「X って何?」 means the declaration missed a term. Reword X or gloss
+  it, and put X on the `unknown` list when it was reworded away, so the
+  lint keeps it out of the next round too.
 - A follow-up document (the implementation report after a decision) is
   not a round. It gets its own record, whose header adds
   `- answers: <earlier slug>` and quotes the feedback that led to it.
