@@ -94,7 +94,7 @@ osekkai steps --check SKILL.md      # skill 本文のアンカーが 4 段の順
 
 | ID | 有効になる条件 | 見るもの |
 | --- | --- | --- |
-| `no-unknown-term` | 知らない語を宣言 | 宣言した語が本文に残っていないか |
+| `no-unknown-term` | 知らない語を宣言 | 宣言した語が本文、コード、リンク先に残っていないか |
 | `no-heading` | 知っておく | 題名以外の見出しがないか |
 | `decision-first` | 判断する | 先頭に期限と依頼があるか |
 | `require-heading` | 判断する | 「案」「未確定」の章があるか |

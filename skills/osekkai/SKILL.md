@@ -102,7 +102,7 @@ targets included, and log the search. One such name reached a public PR,
 where the edit history keeps it.
 
 A listed term must not appear in the text. The lint checks prose,
-headings, table cells and link text, not code or a link's target. The
+headings, table cells and link text, and also code and link targets. The
 author lists fewer terms than an AI does. In the worked example the
 outsider version keeps `Datadog`, `Grafana Cloud` and `840 万`: the names
 are explained by the gloss on 「監視サービス」, and the current figure is
@@ -359,7 +359,7 @@ is how to fix each:
 | `max-list-block-items`, `max-top-items` | Group siblings that share an axis under a parent that names the group, or lift a group into a section. Not a fix: a parenthesis, a 「で、」 joint, a parent not true of every child (Density) |
 | `max-section-lines` | Split the section, or cut what the reader's state says to cut. Not a fix: shortening words or squeezing table cells (Density) |
 | `require-diagram-caption` | Put one or two sentences right before or after the diagram on how to read it: what a box and an arrow stand for, what a colour marks |
-| `no-unknown-term` | The listed term is still in the text, a table cell or a link's text: drop the name, write the figure as a ratio, reword or cut the word |
+| `no-unknown-term` | The listed term is still in the text, a table cell, a link's text or target, or code: drop the name, write the figure as a ratio, reword or cut the word. A name that code needs comes off the list and gets a gloss |
 | `no-heading` | Flatten to a single list; the reader only needs to know |
 | `decision-first` | Put the request and its deadline in the first bullet; a request with no deadline says 「期限なし」 rather than inventing one |
 | `require-heading` | Add `## 案` and `## 未確定` and sort the items into them |
