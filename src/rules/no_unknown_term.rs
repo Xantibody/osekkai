@@ -16,7 +16,10 @@ pub fn check(doc: &Document, state: &State, out: &mut Vec<Finding>) {
         return;
     }
     walk(&doc.root, &mut |node| {
-        if !matches!(node, Node::Paragraph(_) | Node::Heading(_)) {
+        if !matches!(
+            node,
+            Node::Paragraph(_) | Node::Heading(_) | Node::TableCell(_)
+        ) {
             return;
         }
         let text = plain_text(node);
