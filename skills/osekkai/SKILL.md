@@ -85,6 +85,13 @@ that fails:
   goes on the list and is written as a ratio (「今の半分ほど」).
 - **Jargon.** Any abbreviation or in-house word they would have to look
   up.
+- **Words you brought in.** A term the reader used themselves, in the
+  request or in the source, is theirs. One that came in through your
+  own work — a header's name, a library's word for a mechanism — is
+  not, however well they know the repository: say it in their words, or
+  gloss it once when the name has to stay. A body built around a
+  header's name went to the repository's owner and came back with
+  「ETag って何?」.
 
 A listed term must not appear in the text; the lint checks that. The
 author lists fewer terms than an AI does. In the worked example the
