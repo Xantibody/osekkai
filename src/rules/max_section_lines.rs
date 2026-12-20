@@ -83,44 +83,62 @@ fn counted_lines(doc: &Document, block: &Node) -> usize {
 }
 
 /// Index of the first block of the closing, `blocks.len()` when the document
-/// has none. A last paragraph is the closing question only when it ends with
-/// a question mark and URL paragraphs come before it; anything else there is
-/// body text, however short.
+/// has none. The closing is the bare URL lines at the very end and the
+/// question that may follow them, in a paragraph of its own or on the line
+/// right under the last URL, which Markdown joins into the URL's paragraph.
+/// A last paragraph that is not a question, or has no URL before it, is
+/// body text however short.
 fn closing_start(blocks: &[Node]) -> usize {
-    let question = blocks.last().is_some_and(is_question);
-    let urls_end = blocks.len() - usize::from(question);
-    let urls = blocks[..urls_end]
+    let Some((urls, rest)) = blocks.last().and_then(leading_urls) else {
+        return blocks.len();
+    };
+    if !rest.is_empty() && !ends_with_question(rest) {
+        return blocks.len();
+    }
+    let last = blocks.len() - 1;
+    let url_paragraphs = blocks[..last]
         .iter()
         .rev()
         .take_while(|b| is_bare_urls(b))
         .count();
-    if urls == 0 {
+    if urls + url_paragraphs == 0 {
         blocks.len()
     } else {
-        urls_end - urls
+        last - url_paragraphs
     }
+}
+
+/// The number of bare URLs a paragraph opens with, and the inline nodes
+/// after them.
+fn leading_urls(block: &Node) -> Option<(usize, &[Node])> {
+    let Node::Paragraph(paragraph) = block else {
+        return None;
+    };
+    let mut urls = 0;
+    let mut rest = paragraph.children.as_slice();
+    while let Some((first, tail)) = rest.split_first() {
+        match first {
+            Node::Link(link) if matches!(link.children.as_slice(), [Node::Text(t)] if t.value == link.url) =>
+            {
+                urls += 1;
+            }
+            Node::Text(t) if t.value.trim().is_empty() => {}
+            Node::Break(_) => {}
+            _ => break,
+        }
+        rest = tail;
+    }
+    Some((urls, rest))
 }
 
 /// A paragraph that holds nothing but URLs written bare, one or more.
 fn is_bare_urls(block: &Node) -> bool {
-    let Node::Paragraph(paragraph) = block else {
-        return false;
-    };
-    let mut urls = 0;
-    paragraph.children.iter().all(|child| match child {
-        Node::Link(link) => {
-            urls += 1;
-            matches!(link.children.as_slice(), [Node::Text(t)] if t.value == link.url)
-        }
-        Node::Text(t) => t.value.trim().is_empty(),
-        Node::Break(_) => true,
-        _ => false,
-    }) && urls > 0
+    leading_urls(block).is_some_and(|(urls, rest)| urls > 0 && rest.is_empty())
 }
 
-/// A paragraph whose text ends with a question mark.
-fn is_question(block: &Node) -> bool {
-    matches!(block, Node::Paragraph(_)) && plain_text(block).trim_end().ends_with(['？', '?'])
+fn ends_with_question(inline: &[Node]) -> bool {
+    let text: String = inline.iter().map(plain_text).collect();
+    text.trim_end().ends_with(['？', '?'])
 }
 
 fn is_heading(node: &Node) -> bool {
