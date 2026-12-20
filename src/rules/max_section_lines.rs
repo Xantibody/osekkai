@@ -17,12 +17,16 @@ use markdown::mdast::Node;
 use regex::Regex;
 
 use super::Finding;
-use crate::doc::{plain_text, rendered_lines, start, Document};
+use crate::doc::{rendered_lines, start, Document};
 
 /// `![alt](url)`, `![alt][ref]` and `<img ...>`.
 static IMAGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|<img\b[^>]*>").expect("valid regex")
 });
+
+/// A line that shows one URL and nothing else.
+static BARE_URL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^https?://\S+$").expect("valid regex"));
 
 pub const ID: &str = "max-section-lines";
 // AIDEV-NOTE: 13, not the first guess of 12 (four three-line bullets): in
@@ -38,7 +42,7 @@ pub fn check(doc: &Document, out: &mut Vec<Finding>) {
     let Some(blocks) = doc.root.children() else {
         return;
     };
-    let blocks = &blocks[..closing_start(blocks)];
+    let blocks = &blocks[..closing_start(doc, blocks)];
     let mut i = 0;
     while i < blocks.len() {
         let head = &blocks[i];
@@ -84,22 +88,19 @@ fn counted_lines(doc: &Document, block: &Node) -> usize {
 
 /// Index of the first block of the closing, `blocks.len()` when the document
 /// has none. The closing is the bare URL lines at the very end and the
-/// question that may follow them, in a paragraph of its own or on the line
-/// right under the last URL, which Markdown joins into the URL's paragraph.
-/// A last paragraph that is not one question, or has no URL before it, is
-/// body text however short.
-fn closing_start(blocks: &[Node]) -> usize {
-    let Some((urls, rest)) = blocks.last().and_then(leading_urls) else {
+/// one-line question that may follow them, in a paragraph of its own or on
+/// the line right under the last URL, which Markdown joins into the URL's
+/// paragraph. A last paragraph that shows any other line, or has no URL
+/// before its question, is body text however short.
+fn closing_start(doc: &Document, blocks: &[Node]) -> usize {
+    let Some((urls, _)) = blocks.last().and_then(|b| closing_lines(doc, b)) else {
         return blocks.len();
     };
-    if !rest.is_empty() && !is_question_line(rest) {
-        return blocks.len();
-    }
     let last = blocks.len() - 1;
     let url_paragraphs = blocks[..last]
         .iter()
         .rev()
-        .take_while(|b| is_bare_urls(b))
+        .take_while(|b| matches!(closing_lines(doc, b), Some((1.., false))))
         .count();
     if urls + url_paragraphs == 0 {
         blocks.len()
@@ -108,44 +109,29 @@ fn closing_start(blocks: &[Node]) -> usize {
     }
 }
 
-/// The number of bare URLs a paragraph opens with, and the inline nodes
-/// after them.
-fn leading_urls(block: &Node) -> Option<(usize, &[Node])> {
-    let Node::Paragraph(paragraph) = block else {
+/// The bare URL lines a paragraph holds and whether a question closes it;
+/// `None` when the paragraph shows any other line.
+// AIDEV-NOTE: read from the lines the reader sees, not from the inline
+// nodes, which hid a line break or a sentence inside a link's text.
+fn closing_lines(doc: &Document, block: &Node) -> Option<(usize, bool)> {
+    if !matches!(block, Node::Paragraph(_)) {
         return None;
-    };
-    let mut urls = 0;
-    let mut rest = paragraph.children.as_slice();
-    while let Some((first, tail)) = rest.split_first() {
-        match first {
-            Node::Link(link) if matches!(link.children.as_slice(), [Node::Text(t)] if t.value == link.url) =>
-            {
-                urls += 1;
-            }
-            Node::Text(t) if t.value.trim().is_empty() => {}
-            Node::Break(_) => {}
-            _ => break,
-        }
-        rest = tail;
     }
-    Some((urls, rest))
+    let source = doc.visible_source(block);
+    let mut lines: Vec<&str> = source.lines().map(str::trim).collect();
+    let question = lines.last().is_some_and(|line| is_question(line));
+    if question {
+        lines.pop();
+    }
+    lines
+        .iter()
+        .all(|line| BARE_URL.is_match(line))
+        .then_some((lines.len(), question))
 }
 
-/// A paragraph that holds nothing but URLs written bare, one or more.
-fn is_bare_urls(block: &Node) -> bool {
-    leading_urls(block).is_some_and(|(urls, rest)| urls > 0 && rest.is_empty())
-}
-
-/// One sentence on one line that ends with a question mark. Text that runs
-/// over several lines or sentences is body text even when it ends by asking
-/// something.
-fn is_question_line(inline: &[Node]) -> bool {
-    if inline.iter().any(|n| matches!(n, Node::Break(_))) {
-        return false;
-    }
-    let text: String = inline.iter().map(plain_text).collect();
-    let text = text.trim();
-    !text.contains(['\n', '。']) && text.ends_with(['？', '?'])
+/// One sentence that ends with a question mark.
+fn is_question(line: &str) -> bool {
+    !BARE_URL.is_match(line) && !line.contains('。') && line.ends_with(['？', '?'])
 }
 
 fn is_heading(node: &Node) -> bool {
