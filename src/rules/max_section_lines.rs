@@ -129,9 +129,10 @@ fn closing_lines(doc: &Document, block: &Node) -> Option<(usize, bool)> {
         .then_some((lines.len(), question))
 }
 
-/// One sentence that ends with a question mark.
+/// A question the reader sees as one line. A longer one is body text: a
+/// source line of any length would otherwise pass as the closing.
 fn is_question(line: &str) -> bool {
-    !BARE_URL.is_match(line) && !line.contains('。') && line.ends_with(['？', '?'])
+    !BARE_URL.is_match(line) && rendered_lines(line) == 1 && line.ends_with(['？', '?'])
 }
 
 fn is_heading(node: &Node) -> bool {
