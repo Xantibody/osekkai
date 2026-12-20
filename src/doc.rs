@@ -132,11 +132,16 @@ impl Document {
                 hidden.push(last.end.offset..link.end.offset);
             }
         });
+        // AIDEV-NOTE: the parser returns a URL written as a link's text as a
+        // link inside the link, so the ranges come nested and out of order.
+        hidden.sort_by_key(|range| range.start);
         let mut out = String::new();
         let mut at = whole.start.offset;
         for range in hidden {
-            out.push_str(&self.src[at..range.start]);
-            at = range.end;
+            if range.start > at {
+                out.push_str(&self.src[at..range.start]);
+            }
+            at = at.max(range.end);
         }
         out.push_str(&self.src[at..whole.end.offset]);
         out
