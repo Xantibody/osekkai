@@ -453,11 +453,10 @@ said and what changed for it:
 <the text as handed over, in full>
 ```
 
-The author's records held this three different ways (a blank line, a
-`## Log (2nd round)`, a `###` per reader) and some rounds lost the
-reader's words; the shape above is what they settled on. A summary
-written for several readers at once is not a round: it is one `###` per
-reader under `## Delivered`.
+The author's records held this three ways (a blank line, a `## Log (2nd
+round)`, a `###` per reader) and some rounds lost the reader's words;
+this shape is what they settled on. A summary for several readers at
+once is not a round: it is one `###` per reader under `## Delivered`.
 
 Before reporting the work done, run `osekkai record check <record>`. It
 checks the heading against the file name, the header lines, the log's
@@ -496,9 +495,8 @@ fictional examples.
 ## Worked examples
 
 `tests/fixtures/examples/` in the osekkai repository holds the author's
-accepted outputs: one investigation memo for a teammate, one
-discussion summarized twice, for an outsider and for the manager who has
-to decide, a PR body with a diagram and its caption, and an end-of-task
-report that ends with its URL lines and a yes-or-no question, with no
-`purpose`. Read them to see the state change the shape before writing a
-new kind of document.
+accepted outputs: an investigation memo for a teammate, a discussion
+summarized for an outsider and for the manager who has to decide, a PR
+body with a diagram and its caption, and an end-of-task report that ends
+with its URL lines and a yes-or-no question, with no `purpose`. Read
+them to see the state change the shape before writing a new kind.
