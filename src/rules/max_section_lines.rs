@@ -65,7 +65,7 @@ fn counted_lines(doc: &Document, block: &Node) -> usize {
     if matches!(block, Node::Code(_)) {
         return 0;
     }
-    doc.source_of(block)
+    doc.visible_source(block)
         .lines()
         .map(|line| IMAGE.replace_all(line, ""))
         .filter(|line| line.chars().any(|c| !c.is_whitespace() && c != '|'))
