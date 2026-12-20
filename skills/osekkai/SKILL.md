@@ -96,17 +96,18 @@ that fails:
 When the text goes somewhere public and its source does not — a PR body
 in a public repository, written from work in a private one — the reader
 is anyone. Private repositories' names, and real dates and amounts from
-private data, go on the list whoever the reviewer is. One such name
-reached a public PR, where the edit history keeps it.
+private data, stay out of the text and off the list, which is delivered
+with it. Search the whole body for each before it leaves, code and link
+targets included, and log the search. One such name reached a public PR,
+where the edit history keeps it.
 
 A listed term must not appear in the text. The lint checks prose,
-headings, table cells and link text, not code or a link's target; read
-those yourself when a name must not leave. The author lists fewer terms
-than an AI does. In the worked example the outsider version keeps
-`Datadog`, `Grafana Cloud` and `840 万`: the names are explained by the
-gloss on 「監視サービス」, and the current figure is what the ratio is
-measured against. When in doubt, keep the term a gloss already explains
-and list the ones that would need a gloss of their own.
+headings, table cells and link text, not code or a link's target. The
+author lists fewer terms than an AI does. In the worked example the
+outsider version keeps `Datadog`, `Grafana Cloud` and `840 万`: the names
+are explained by the gloss on 「監視サービス」, and the current figure is
+what the ratio is measured against. When in doubt, keep the term a gloss
+already explains and list the ones that would need a gloss of their own.
 
 Write the declaration as the first block of the document, then read the
 guidance for it:
