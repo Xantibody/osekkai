@@ -8,8 +8,8 @@
 //! writers drop nodes and sentences until the number passed.
 //!
 //! The closing of a report is not counted either: the bare URL lines the
-//! hand-over puts last, and the one question that may follow them, close the
-//! document and not its last section.
+//! hand-over puts last, and the one-line question that may follow them, close
+//! the document and not its last section.
 
 use std::sync::LazyLock;
 
@@ -31,7 +31,7 @@ pub const ID: &str = "max-section-lines";
 const MAX_LINES: usize = 13;
 
 pub(super) fn limit() -> String {
-    format!("1 節は {MAX_LINES} 行まで（見た目の行数。コードブロック、画像、文書の最後に置く URL の行とそのあとの問いは数えない）")
+    format!("1 節は {MAX_LINES} 行まで（見た目の行数。コードブロック、画像、文書の最後に置く URL の行とそのあとの 1 行の問いは数えない）")
 }
 
 pub fn check(doc: &Document, out: &mut Vec<Finding>) {
@@ -86,13 +86,13 @@ fn counted_lines(doc: &Document, block: &Node) -> usize {
 /// has none. The closing is the bare URL lines at the very end and the
 /// question that may follow them, in a paragraph of its own or on the line
 /// right under the last URL, which Markdown joins into the URL's paragraph.
-/// A last paragraph that is not a question, or has no URL before it, is
+/// A last paragraph that is not one question, or has no URL before it, is
 /// body text however short.
 fn closing_start(blocks: &[Node]) -> usize {
     let Some((urls, rest)) = blocks.last().and_then(leading_urls) else {
         return blocks.len();
     };
-    if !rest.is_empty() && !ends_with_question(rest) {
+    if !rest.is_empty() && !is_question_line(rest) {
         return blocks.len();
     }
     let last = blocks.len() - 1;
@@ -136,9 +136,16 @@ fn is_bare_urls(block: &Node) -> bool {
     leading_urls(block).is_some_and(|(urls, rest)| urls > 0 && rest.is_empty())
 }
 
-fn ends_with_question(inline: &[Node]) -> bool {
+/// One sentence on one line that ends with a question mark. Text that runs
+/// over several lines or sentences is body text even when it ends by asking
+/// something.
+fn is_question_line(inline: &[Node]) -> bool {
+    if inline.iter().any(|n| matches!(n, Node::Break(_))) {
+        return false;
+    }
     let text: String = inline.iter().map(plain_text).collect();
-    text.trim_end().ends_with(['？', '?'])
+    let text = text.trim();
+    !text.contains(['\n', '。']) && text.ends_with(['？', '?'])
 }
 
 fn is_heading(node: &Node) -> bool {
