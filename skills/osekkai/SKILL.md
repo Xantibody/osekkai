@@ -221,7 +221,9 @@ The author's own order:
    existed, and nothing but a later review caught it. The claims the
    author's records let through, each worth one pass:
    - Whatever the log calls a guess (推定, 要確認, 仮定) is asked about
-     before hand-over, or marked as a guess in the text.
+     before hand-over, or marked inside its own sentence, （未確認）. A
+     note elsewhere does not reach the sentence; one guess written as
+     fact went out, and the reader knew it was wrong.
    - A list in the request or in another agent's report is not the
      source. A PR's "what changed" comes from the diff and the old
      code; a subagent's "verified" gets a log line naming what backs it.
