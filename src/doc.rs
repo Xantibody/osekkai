@@ -108,6 +108,39 @@ impl Document {
             .map(|p| &self.src[p.start.offset..p.end.offset])
             .unwrap_or("")
     }
+
+    /// The source of a node without what a renderer hides: a link keeps its
+    /// text and loses its target. Line breaks stay where the source has them.
+    pub fn visible_source(&self, node: &Node) -> String {
+        let Some(whole) = node.position() else {
+            return String::new();
+        };
+        let mut hidden = Vec::new();
+        walk(node, &mut |n| {
+            if !matches!(n, Node::Link(_) | Node::LinkReference(_)) {
+                return;
+            }
+            let (Some(link), Some(children)) = (n.position(), n.children()) else {
+                return;
+            };
+            let text = children
+                .first()
+                .and_then(Node::position)
+                .zip(children.last().and_then(Node::position));
+            if let Some((first, last)) = text {
+                hidden.push(link.start.offset..first.start.offset);
+                hidden.push(last.end.offset..link.end.offset);
+            }
+        });
+        let mut out = String::new();
+        let mut at = whole.start.offset;
+        for range in hidden {
+            out.push_str(&self.src[at..range.start]);
+            at = range.end;
+        }
+        out.push_str(&self.src[at..whole.end.offset]);
+        out
+    }
 }
 
 // AIDEV-NOTE: 40 full-width characters per rendered line is a guess at how a

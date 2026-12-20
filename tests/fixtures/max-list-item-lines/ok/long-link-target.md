@@ -1,0 +1,1 @@
+- [ADR 0001](https://github.com/example/notes/blob/main/docs/adr/0001-record-architecture-decisions-with-a-very-long-file-name-that-keeps-going-and-going-until-it-is-far-longer-than-three-rendered-lines-would-be-if-the-reader-saw-the-link-target-as-text-in-the-body-which-they-never-do.md) を読む

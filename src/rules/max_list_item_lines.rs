@@ -20,7 +20,7 @@ pub fn check(doc: &Document, out: &mut Vec<Finding>) {
         let Some(paragraph) = first_paragraph(item) else {
             return;
         };
-        let lines = rendered_lines(doc.source_of(paragraph));
+        let lines = rendered_lines(&doc.visible_source(paragraph));
         if lines <= MAX_LINES {
             return;
         }
