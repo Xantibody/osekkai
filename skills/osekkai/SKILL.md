@@ -359,10 +359,10 @@ is how to fix each:
 | `max-section-lines` | Split the section, or cut what the reader's state says to cut. Not a fix: shortening words or squeezing table cells (Density) |
 | `require-diagram-caption` | Put one or two sentences right before or after the diagram on how to read it: what a box and an arrow stand for, what a colour marks |
 | `no-unknown-term` | The listed term is still in the text, a table cell, a link's text or target, or code: drop the name, write the figure as a ratio, reword or cut the word. A name that code needs comes off the list and gets a gloss |
-| `no-private-term` | A name on the `--private-terms` list is in the source, the declaration, code or a link target included: reword or cut it, and take it off `unknown` |
 | `no-heading` | Flatten to a single list; the reader only needs to know |
 | `decision-first` | Put the request and its deadline in the first bullet; a request with no deadline says 「期限なし」 rather than inventing one |
 | `require-heading` | Add `## 案` and `## 未確定` and sort the items into them |
+| `no-private-term` | A name on the `--private-terms` list is in the source, the declaration, code or a link target included: reword or cut it, and take it off `unknown` |
 
 Japanese wording (ですます, 漢字の開き, spacing) is textlint's job, via
 `lint-body` where it is installed; `osekkai` does not check it.
