@@ -234,22 +234,20 @@ The author's own order:
    - Reread the reader line in the record: what it says the reader
      needs (the push command, the leftovers) is in the text.
 
-   Then read for what is missing; the lint sees only the long side.
-   Across seventy-nine records the rounds raised thirteen points: five
-   said something was missing or vague, none that the text was long.
-   What they asked for, each worth one pass:
-   - Something the change stores or sends is shown by one example:
-     where it is kept and what one entry holds. 「JSON で書く」 left the
-     reader to build the shape.
-   - A connection names its other end. 「S3 互換のクライアントで取れる」
-     was read as any S3-compatible service.
-   - An error says what happened and what to check next; a status
-     number alone says neither.
-   - The reason for a recommendation is one the other options do not
-     share. A merit they all have is no reason.
+   Then have a reader who is not you look for what is missing; the
+   lint sees only the long side. Across seventy-nine records the rounds
+   raised thirteen points: five said something was missing or vague,
+   none that the text was long. Give a subagent the brief in
+   `references/reader-pass.md`, the record's reader line and the text,
+   nothing else. It tries the reader's task and returns what it could
+   not answer: where something stored or sent is kept and what one
+   entry holds, the other end of a connection, what an error means and
+   what to check next, why this option and not the others. It asks
+   something of every text, so the judgment is yours: put in the text
+   what the reader needs for their task, and log the rest with why.
 
-   Do this again after every round of feedback, not only on
-   the first draft: a fix made at the pointed-out line changes what the
+   Review again after every round of feedback, though without the
+   reader pass: a fix made at the pointed-out line changes what the
    other sections mean. In the author's record two rounds of local fixes
    left a role table that the new flow no longer used, and the third
    round was 「矛盾しているので読み直せ」.
@@ -424,6 +422,7 @@ the closing question.
 - <one bullet per attempt, failure or change, in the order it happened>
 - user: 「<a remark the user made while you drafted, if any>」
 - diagram: <rendered and checked | not rendered, and why — only when there is one>
+- reader-pass: <N questions; M answered in the text; the rest not needed, and why | not run, and why>
 - lint: <osekkai clean on first run | N findings, fixed>; <lint-body the same, or not run>
 - urls: <the URL lines handed over | none: nothing remote>
 

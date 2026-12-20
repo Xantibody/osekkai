@@ -17,7 +17,7 @@
 | `tests/fixtures/<rule>/{ok,ng}/` | ルールごとの fixture。`ng` は `rule@line` を `.expect` に書く |
 | `tests/records/{ok,ng}/` | 記録の fixture。ファイル名が slug を決める。中身は架空 |
 | `tests/fixtures/examples/` | 本人が受け入れた架空の例題。sidecar が残っているものは、例を直すかルールを直すかが未決 |
-| `skills/osekkai/` | skill 本文。4 段のアンカーを持つ |
+| `skills/osekkai/` | skill 本文。4 段のアンカーを持つ。`references/` は、その手順に来たときだけ読む細部 |
 | `.ai/` | 設計の経緯、plan、例題の原文。gitignore 下で commit しない |
 | `~/.osekkai/` | skill が書くまとめ 1 件ごとの作業の記録。リポジトリの外。`reviews.md` が見直しごとの範囲と入れた案を持ち、次の見直しはそれより新しい記録だけを読む |
 
