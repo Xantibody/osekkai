@@ -1,7 +1,9 @@
 //! Every `tests/fixtures/**/*.md` is linted. A sidecar `<name>.expect` lists the
 //! findings the file must produce, one `rule@line` per line; no sidecar means
-//! the file must be clean. Accepted outputs from `.ai/refs/examples/` live
-//! under `fixtures/examples/` and go through the same check.
+//! the file must be clean. A sidecar `<name>.private` lists the names the file
+//! must not carry, as `--private-terms` would. Accepted outputs from
+//! `.ai/refs/examples/` live under `fixtures/examples/` and go through the
+//! same check.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -31,6 +33,12 @@ fn expected(md: &Path) -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
+fn private_terms(md: &Path) -> Vec<String> {
+    fs::read_to_string(md.with_extension("private"))
+        .map(|list| osekkai::rules::private_terms(&list))
+        .unwrap_or_default()
+}
+
 #[test]
 fn fixtures_produce_exactly_the_expected_findings() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -41,7 +49,11 @@ fn fixtures_produce_exactly_the_expected_findings() {
     let mut failures = Vec::new();
     for md in &files {
         let src = fs::read_to_string(md).expect("fixture readable");
-        let actual: BTreeSet<String> = osekkai::lint(&src)
+        let options = osekkai::Options {
+            private_terms: private_terms(md),
+            ..Default::default()
+        };
+        let actual: BTreeSet<String> = osekkai::lint_with(&src, &options)
             .iter()
             .map(|f| format!("{}@{}", f.rule, f.line))
             .collect();

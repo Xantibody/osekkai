@@ -15,11 +15,14 @@ pub use doc::Document;
 pub use rules::Finding;
 pub use state::State;
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Options {
     /// Report a document that declares no reader state. Off by default so a
     /// body written without the skill is judged on its structure alone.
     pub require_state: bool,
+    /// Names that must not reach a public destination, reported wherever
+    /// the source holds them. Empty leaves the check off.
+    pub private_terms: Vec<String>,
 }
 
 /// Lint a Markdown source with default options.
