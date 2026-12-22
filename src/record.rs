@@ -121,7 +121,9 @@ fn delivered(lines: &Lines, out: &mut Vec<Finding>) {
     lint_texts(lines, start + 1, end, out);
 }
 
-/// Lint the text, or each reader's text, between `from` and `to`.
+/// Lint the text, or each reader's text, between `from` and `to`. What
+/// stands before the first declared reader is a text of its own: a reader
+/// whose declaration was forgotten.
 fn lint_texts(lines: &Lines, from: usize, to: usize, out: &mut Vec<Finding>) {
     let readers: Vec<usize> = (from..to)
         .filter(|&n| {
@@ -130,9 +132,9 @@ fn lint_texts(lines: &Lines, from: usize, to: usize, out: &mut Vec<Finding>) {
                 && declaration_follows(lines, n + 1, to)
         })
         .collect();
-    if readers.is_empty() {
-        lint_text(lines, from, to, out);
-        return;
+    let first = readers.first().copied().unwrap_or(to);
+    if readers.is_empty() || (from..first).any(|n| !lines.get(n).trim().is_empty()) {
+        lint_text(lines, from, first, out);
     }
     for (i, &head) in readers.iter().enumerate() {
         let next = readers.get(i + 1).copied().unwrap_or(to);
