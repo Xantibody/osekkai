@@ -97,12 +97,12 @@ When the text goes somewhere public and its source does not — a PR body
 in a public repository, written from work in a private one — the reader
 is anyone. Private repositories' names, and real dates and amounts from
 private data, stay out of the text and off the list, which is delivered
-with it. Search the whole body for each before it leaves, code and link
-targets included, and log the search. One such name reached a public PR,
-where the edit history keeps it.
+with it. Add them to `~/.osekkai/private-terms`, one per line, and lint
+with `--private-terms` on that file: it reads the whole source. One such
+name reached a public PR, where the edit history keeps it.
 
 A listed term must not appear in the text. The lint checks prose,
-headings, table cells and link text, not code or a link's target. The
+headings, table cells and link text, and also code and link targets. The
 author lists fewer terms than an AI does. In the worked example the
 outsider version keeps `Datadog`, `Grafana Cloud` and `840 万`: the names
 are explained by the gloss on 「監視サービス」, and the current figure is
@@ -334,7 +334,7 @@ false in review.
 ## 3. Lint until clean
 
 ```sh
-osekkai lint --require-state <file>
+osekkai lint --require-state <file>  # public destination: add --private-terms ~/.osekkai/private-terms
 ```
 
 `--require-state` makes a missing declaration a finding; without it the
@@ -342,8 +342,7 @@ lint judges the structure alone, for text written without this skill.
 Lint the draft with everything the reader will see in it, the closing
 URL lines, leftovers and question included: the record keeps all of it,
 and `osekkai record check` lints it again at hand-over. The closing URL
-lines and the one-line question after them are not counted toward the
-last section.
+lines and the one-line question after them add no lines to a section.
 Exit 0 is not yet hand-over: reread as the reader the sentences changed
 for the lint and log it as `reread:`. Of 106 logs, 56 fixed something
 for the lint and none read it again. Each finding names the rule; this
@@ -359,10 +358,11 @@ is how to fix each:
 | `max-list-block-items`, `max-top-items` | Group siblings that share an axis under a parent that names the group, or lift a group into a section. Not a fix: a parenthesis, a 「で、」 joint, a parent not true of every child (Density) |
 | `max-section-lines` | Split the section, or cut what the reader's state says to cut. Not a fix: shortening words or squeezing table cells (Density) |
 | `require-diagram-caption` | Put one or two sentences right before or after the diagram on how to read it: what a box and an arrow stand for, what a colour marks |
-| `no-unknown-term` | The listed term is still in the text, a table cell or a link's text: drop the name, write the figure as a ratio, reword or cut the word |
+| `no-unknown-term` | The listed term is still in the text, a table cell, a link's text or target, or code: drop the name, write the figure as a ratio, reword or cut the word. A name that code needs comes off the list and gets a gloss |
 | `no-heading` | Flatten to a single list; the reader only needs to know |
 | `decision-first` | Put the request and its deadline in the first bullet; a request with no deadline says 「期限なし」 rather than inventing one |
 | `require-heading` | Add `## 案` and `## 未確定` and sort the items into them |
+| `no-private-term` | A name on the `--private-terms` list is in the source, the declaration, code or a link target included: reword or cut it, and take it off `unknown` |
 
 Japanese wording (ですます, 漢字の開き, spacing) is textlint's job, via
 `lint-body` where it is installed; `osekkai` does not check it.

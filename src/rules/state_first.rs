@@ -57,6 +57,7 @@ mod tests {
             src,
             &Options {
                 require_state: true,
+                ..Default::default()
             },
         );
         assert_eq!(found.len(), 1);

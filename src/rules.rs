@@ -14,6 +14,7 @@ mod max_top_items;
 mod no_heading;
 mod no_list_item_colon;
 mod no_list_item_separator;
+mod no_private_term;
 mod no_sentence_chain_in_list_item;
 mod no_sentence_chain_in_table_cell;
 mod no_unknown_term;
@@ -61,12 +62,18 @@ pub fn run(doc: &Document, options: &Options) -> Vec<Finding> {
         rule(doc, &mut out);
     }
     state_first::check(doc, options, &mut out);
+    no_private_term::check(doc, &options.private_terms, &mut out);
     if let Some(Ok(state)) = doc.declaration.as_ref().map(|d| &d.state) {
         for rule in STATEFUL {
             rule(doc, state, &mut out);
         }
     }
     out
+}
+
+/// The names in a `--private-terms` list, as the lint reads them.
+pub fn private_terms(list: &str) -> Vec<String> {
+    no_private_term::terms(list)
 }
 
 /// The density thresholds, one rule per line, so a writer can plan the

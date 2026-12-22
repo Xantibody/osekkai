@@ -20,6 +20,9 @@ enum Command {
         /// Report a document that declares no reader state
         #[arg(long)]
         require_state: bool,
+        /// Report every name listed in FILE, one per line, wherever the source holds it
+        #[arg(long, value_name = "FILE")]
+        private_terms: Option<PathBuf>,
     },
     /// The reader state: its vocabulary, and what a declared state changes
     State {
@@ -71,8 +74,20 @@ fn main() -> ExitCode {
             files,
             format,
             require_state,
+            private_terms,
         } => {
-            let options = osekkai::Options { require_state };
+            let private_terms = match private_terms.as_deref().map(read_private_terms) {
+                None => Vec::new(),
+                Some(Ok(terms)) => terms,
+                Some(Err(e)) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(2);
+                }
+            };
+            let options = osekkai::Options {
+                require_state,
+                private_terms,
+            };
             report(&files, format, |_, src| osekkai::lint_with(src, &options))
         }
         Command::State {
@@ -121,6 +136,21 @@ fn main() -> ExitCode {
             }
         },
     }
+}
+
+/// The names in a `--private-terms` file. A file that cannot be read or
+/// lists nothing stops the run: with no names the check would pass without
+/// having looked.
+fn read_private_terms(path: &Path) -> Result<Vec<String>, String> {
+    let list = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let terms = osekkai::rules::private_terms(&list);
+    if terms.is_empty() {
+        return Err(format!(
+            "{}: --private-terms のファイルに語が 1 つも無い",
+            path.display()
+        ));
+    }
+    Ok(terms)
 }
 
 #[derive(serde::Serialize)]

@@ -14,7 +14,7 @@
 | `src/state.rs` | 読み手のステートの次元と値。guidance（skill が読む）と rules（lint が有効にする）を属性に持つ |
 | `src/rules/` | 1 ルール 1 ファイル。しきい値はここにだけ書き、`osekkai limits` が印字する |
 | `src/record.rs` | 作業の記録の形。`osekkai record check` が渡すときに確かめる。過去の記録には当てない |
-| `tests/fixtures/<rule>/{ok,ng}/` | ルールごとの fixture。`ng` は `rule@line` を `.expect` に書く |
+| `tests/fixtures/<rule>/{ok,ng}/` | ルールごとの fixture。`ng` は `rule@line` を `.expect` に書く。`no-private-term` は語の一覧を `.private` に書く |
 | `tests/records/{ok,ng}/` | 記録の fixture。ファイル名が slug を決める。中身は架空 |
 | `tests/fixtures/examples/` | 本人が受け入れた架空の例題。sidecar が残っているものは、例を直すかルールを直すかが未決 |
 | `skills/osekkai/` | skill 本文。4 段のアンカーを持つ。`references/` は、その手順に来たときだけ読む細部 |

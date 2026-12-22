@@ -173,6 +173,7 @@ fn lint_text(lines: &Lines, from: usize, to: usize, out: &mut Vec<Finding>) {
     let text: String = (from..to).map(|n| format!("{}\n", lines.get(n))).collect();
     let options = crate::Options {
         require_state: true,
+        ..Default::default()
     };
     out.extend(
         crate::lint_with(&text, &options)

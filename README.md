@@ -55,6 +55,7 @@ skill はまとめ 1 件ごとに `~/.osekkai/<日付>-<題名>.md` を書く。
 osekkai lint <file>...              # file:line:col: rule-id: message。指摘があれば exit 1
 osekkai lint --format json <file>   # textlint と同じ ruleId キーの JSON
 osekkai lint --require-state <file> # 読み手のステートが宣言されていなければ指摘する
+osekkai lint --private-terms <list> <file>  # 公開先に出せない語の一覧（1 行に 1 語）の語が残っていれば指摘する
 osekkai state list                  # ステートの次元と値
 osekkai state show unknown=鈴木,APM purpose=inform  # そのステートの guidance と有効になる lint
 osekkai limits                      # 密度のしきい値（箇条の行数、項目数、節の行数）
@@ -94,10 +95,16 @@ osekkai steps --check SKILL.md      # skill 本文のアンカーが 4 段の順
 
 | ID | 有効になる条件 | 見るもの |
 | --- | --- | --- |
-| `no-unknown-term` | 知らない語を宣言 | 宣言した語が本文に残っていないか |
+| `no-unknown-term` | 知らない語を宣言 | 宣言した語が本文、コード、リンク先に残っていないか |
 | `no-heading` | 知っておく | 題名以外の見出しがないか |
 | `decision-first` | 判断する | 先頭に期限と依頼があるか |
 | `require-heading` | 判断する | 「案」「未確定」の章があるか |
+
+`--private-terms <list>` を付けたときに有効になるもの。
+
+| ID | 見るもの |
+| --- | --- |
+| `no-private-term` | 一覧の語が文書に残っていないか。宣言、コード、リンク先も含めて原文の行で探し、大文字と小文字は区別しない。一覧が読めないか空なら exit 2 |
 
 日本語の文の規則（表記ゆれ、ですます調）は textlint に任せ、ここでは持たない。
 
