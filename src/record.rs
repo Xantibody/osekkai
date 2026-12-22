@@ -2,6 +2,9 @@
 //! skill as it works. The binary checks the record's own shape at
 //! hand-over, never the conversation that produced it.
 
+use markdown::mdast::Node;
+
+use crate::doc::{walk, Document};
 use crate::rules::Finding;
 
 pub const HEADING: &str = "record-heading";
@@ -180,20 +183,14 @@ struct Lines<'a> {
 impl<'a> Lines<'a> {
     fn new(src: &'a str) -> Self {
         let text: Vec<&str> = src.lines().collect();
-        let mut fenced = Vec::with_capacity(text.len());
-        // The fence that opened the current block: ``` or ~~~, as CommonMark
-        // allows both and only the same kind closes it.
-        let mut open: Option<&str> = None;
-        for line in &text {
-            let trimmed = line.trim_start();
-            let fence = ["```", "~~~"].into_iter().find(|f| trimmed.starts_with(f));
-            fenced.push(open.is_some() || fence.is_some());
-            match (open, fence) {
-                (None, Some(f)) => open = Some(f),
-                (Some(o), Some(f)) if o == f => open = None,
-                _ => {}
+        let mut fenced = vec![false; text.len()];
+        walk(&Document::parse(src).root, &mut |node| {
+            if let (Node::Code(_), Some(at)) = (node, node.position()) {
+                // A block left open at the end of the file ends one line past it.
+                let block = fenced.iter_mut().take(at.end.line);
+                block.skip(at.start.line - 1).for_each(|f| *f = true);
             }
-        }
+        });
         Self { text, fenced }
     }
 
