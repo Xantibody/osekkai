@@ -6,6 +6,10 @@
 //! Code blocks and images are not counted. A diagram or a screenshot is taken
 //! in at a glance however many source lines it spans, and counting them made
 //! writers drop nodes and sentences until the number passed.
+//!
+//! The closing of a report is not counted either: the bare URL lines the
+//! hand-over puts last, and the one-line question that may follow them, close
+//! the document and not its last section.
 
 use std::sync::LazyLock;
 
@@ -20,6 +24,10 @@ static IMAGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"!\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|<img\b[^>]*>").expect("valid regex")
 });
 
+/// A line that shows one URL and nothing else.
+static BARE_URL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^https?://\S+$").expect("valid regex"));
+
 pub const ID: &str = "max-section-lines";
 // AIDEV-NOTE: 13, not the first guess of 12 (four three-line bullets): in
 // the author's records the rule most often fired at exactly 13 lines, and
@@ -27,13 +35,14 @@ pub const ID: &str = "max-section-lines";
 const MAX_LINES: usize = 13;
 
 pub(super) fn limit() -> String {
-    format!("1 節は {MAX_LINES} 行まで（見た目の行数。コードブロックと画像は数えない）")
+    format!("1 節は {MAX_LINES} 行まで（見た目の行数。コードブロック、画像、文書の最後に置く URL の行とそのあとの 1 行の問いは数えない）")
 }
 
 pub fn check(doc: &Document, out: &mut Vec<Finding>) {
     let Some(blocks) = doc.root.children() else {
         return;
     };
+    let blocks = &blocks[..closing_start(doc, blocks)];
     let mut i = 0;
     while i < blocks.len() {
         let head = &blocks[i];
@@ -59,18 +68,71 @@ pub fn check(doc: &Document, out: &mut Vec<Finding>) {
     }
 }
 
-/// Rendered lines of a block, leaving out code blocks and every line that
-/// holds nothing but images (a table row of screenshots included).
+/// Rendered lines of a block, leaving out code blocks, every line that holds
+/// nothing but images (a table row of screenshots included) and the
+/// delimiter row under a table's header, which a renderer draws as a rule.
 fn counted_lines(doc: &Document, block: &Node) -> usize {
     if matches!(block, Node::Code(_)) {
         return 0;
     }
-    doc.source_of(block)
+    let delimiter_row = matches!(block, Node::Table(_)).then_some(1);
+    doc.visible_source(block)
         .lines()
-        .map(|line| IMAGE.replace_all(line, ""))
+        .enumerate()
+        .filter(|(i, _)| Some(*i) != delimiter_row)
+        .map(|(_, line)| IMAGE.replace_all(line, ""))
         .filter(|line| line.chars().any(|c| !c.is_whitespace() && c != '|'))
         .map(|line| rendered_lines(&line))
         .sum()
+}
+
+/// Index of the first block of the closing, `blocks.len()` when the document
+/// has none. The closing is the bare URL lines at the very end and the
+/// one-line question that may follow them, in a paragraph of its own or on
+/// the line right under the last URL, which Markdown joins into the URL's
+/// paragraph. A last paragraph that shows any other line, or has no URL
+/// before its question, is body text however short.
+fn closing_start(doc: &Document, blocks: &[Node]) -> usize {
+    let Some((urls, _)) = blocks.last().and_then(|b| closing_lines(doc, b)) else {
+        return blocks.len();
+    };
+    let last = blocks.len() - 1;
+    let url_paragraphs = blocks[..last]
+        .iter()
+        .rev()
+        .take_while(|b| matches!(closing_lines(doc, b), Some((1.., false))))
+        .count();
+    if urls + url_paragraphs == 0 {
+        blocks.len()
+    } else {
+        last - url_paragraphs
+    }
+}
+
+/// The bare URL lines a paragraph holds and whether a question closes it;
+/// `None` when the paragraph shows any other line.
+// AIDEV-NOTE: read from the lines the reader sees, not from the inline
+// nodes, which hid a line break or a sentence inside a link's text.
+fn closing_lines(doc: &Document, block: &Node) -> Option<(usize, bool)> {
+    if !matches!(block, Node::Paragraph(_)) {
+        return None;
+    }
+    let source = doc.visible_source(block);
+    let mut lines: Vec<&str> = source.lines().map(str::trim).collect();
+    let question = lines.last().is_some_and(|line| is_question(line));
+    if question {
+        lines.pop();
+    }
+    lines
+        .iter()
+        .all(|line| BARE_URL.is_match(line))
+        .then_some((lines.len(), question))
+}
+
+/// A question the reader sees as one line. A longer one is body text: a
+/// source line of any length would otherwise pass as the closing.
+fn is_question(line: &str) -> bool {
+    !BARE_URL.is_match(line) && rendered_lines(line) == 1 && line.ends_with(['？', '?'])
 }
 
 fn is_heading(node: &Node) -> bool {

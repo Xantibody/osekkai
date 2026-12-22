@@ -85,8 +85,24 @@ that fails:
   goes on the list and is written as a ratio (「今の半分ほど」).
 - **Jargon.** Any abbreviation or in-house word they would have to look
   up.
+- **Words you brought in.** A term the reader used themselves, in the
+  request or in the source, is theirs. One that came in through your
+  own work — a header's name, a library's word for a mechanism — is
+  not, however well they know the repository: say it in their words, or
+  gloss it once when the name has to stay. A body built around a
+  header's name went to the repository's owner and came back with
+  「ETag って何?」.
 
-A listed term must not appear in the text; the lint checks that. The
+When the text goes somewhere public and its source does not — a PR body
+in a public repository, written from work in a private one — the reader
+is anyone. Private repositories' names, and real dates and amounts from
+private data, stay out of the text and off the list, which is delivered
+with it. Search the whole body for each before it leaves, code and link
+targets included, and log the search. One such name reached a public PR,
+where the edit history keeps it.
+
+A listed term must not appear in the text. The lint checks prose,
+headings, table cells and link text, not code or a link's target. The
 author lists fewer terms than an AI does. In the worked example the
 outsider version keeps `Datadog`, `Grafana Cloud` and `840 万`: the names
 are explained by the gloss on 「監視サービス」, and the current figure is
@@ -206,7 +222,9 @@ The author's own order:
    existed, and nothing but a later review caught it. The claims the
    author's records let through, each worth one pass:
    - Whatever the log calls a guess (推定, 要確認, 仮定) is asked about
-     before hand-over, or marked as a guess in the text.
+     before hand-over, or marked inside its own sentence, （未確認）. A
+     note elsewhere does not reach the sentence; one guess written as
+     fact went out, and the reader knew it was wrong.
    - A list in the request or in another agent's report is not the
      source. A PR's "what changed" comes from the diff and the old
      code; a subagent's "verified" gets a log line naming what backs it.
@@ -215,6 +233,20 @@ The author's own order:
    - A diagram's arrows and its caption are claims too.
    - Reread the reader line in the record: what it says the reader
      needs (the push command, the leftovers) is in the text.
+
+   Then read for what is missing; the lint sees only the long side.
+   Across seventy-nine records the rounds raised thirteen points: five
+   said something was missing or vague, none that the text was long.
+   What they asked for, each worth one pass:
+   - Something the change stores or sends is shown by one example:
+     where it is kept and what one entry holds. 「JSON で書く」 left the
+     reader to build the shape.
+   - A connection names its other end. 「S3 互換のクライアントで取れる」
+     was read as any S3-compatible service.
+   - An error says what happened and what to check next; a status
+     number alone says neither.
+   - The reason for a recommendation is one the other options do not
+     share. A merit they all have is no reason.
 
    Do this again after every round of feedback, not only on
    the first draft: a fix made at the pointed-out line changes what the
@@ -228,6 +260,8 @@ The author's own order:
   still one bullet when it is one point.
 - Prefer the clipped ending (「問題なし」, 「推奨」) over full sentences.
 - Compress by default; add only when the reader cannot follow without it.
+  What they would have to work out themselves — a stored format, the
+  other end of a connection, why this option — is not compressed away.
 - One word per thing. A synonym reads as a second thing.
 - When the same explanation appears twice, merge the two places or split
   them so each says it once.
@@ -309,7 +343,9 @@ osekkai lint --require-state <file>
 lint judges the structure alone, for text written without this skill.
 Lint the draft with everything the reader will see in it, the closing
 URL lines, leftovers and question included: the record keeps all of it,
-and `osekkai record check` lints it again at hand-over.
+and `osekkai record check` lints it again at hand-over. The closing URL
+lines and the one-line question after them are not counted toward the
+last section.
 Exit 0 means hand over. Each finding names the rule; this is how to fix
 each:
 
@@ -323,7 +359,7 @@ each:
 | `max-list-block-items`, `max-top-items` | Group siblings that share an axis under a parent that names the group, or lift a group into a section. Not a fix: a parenthesis, a 「で、」 joint, a parent not true of every child (Density) |
 | `max-section-lines` | Split the section, or cut what the reader's state says to cut. Not a fix: shortening words or squeezing table cells (Density) |
 | `require-diagram-caption` | Put one or two sentences right before or after the diagram on how to read it: what a box and an arrow stand for, what a colour marks |
-| `no-unknown-term` | The listed term is still in the text: drop the name, write the figure as a ratio, reword or cut the word |
+| `no-unknown-term` | The listed term is still in the text, a table cell or a link's text: drop the name, write the figure as a ratio, reword or cut the word |
 | `no-heading` | Flatten to a single list; the reader only needs to know |
 | `decision-first` | Put the request and its deadline in the first bullet; a request with no deadline says 「期限なし」 rather than inventing one |
 | `require-heading` | Add `## 案` and `## 未確定` and sort the items into them |
@@ -405,12 +441,12 @@ said and what changed for it:
 ```markdown
 ## Round 2
 
-- feedback: <what the reader said, as close to their words as possible>
+- feedback: <what the reader said, as close to their words as possible; one line per point>
 - learned: <the general mistake behind it, if there is one>
 
 ### Log
 
-- <what changed, in the order it happened>
+- <what changed for each point, in the order it happened>
 - lint: <as in the first log>
 
 ### Delivered
@@ -444,6 +480,12 @@ far more often. So:
 - Feedback not from the reader is tagged:
   `- feedback (reviewer): …`, `- feedback (review agent): …`.
 - When a feedback names a mistake, `learned:` is never left empty.
+- A feedback with two points is two `feedback:` lines, and the round's
+  log says what changed for each. One round fixed the fact the reader
+  corrected and left their 「って何?」 unanswered.
+- 「X って何?」 means the declaration missed a term. Reword X or gloss
+  it, and put X on the `unknown` list when it was reworded away, so the
+  lint keeps it out of the next round too.
 - A follow-up document (the implementation report after a decision) is
   not a round. It gets its own record, whose header adds
   `- answers: <earlier slug>` and quotes the feedback that led to it.

@@ -17,7 +17,7 @@ static DEADLINE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"までに|前に|期限なし|[0-9０-９]+ ?[月日]|[上中下]旬|月末").expect("valid regex")
 });
 static REQUEST: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"ほしい|決め|ください").expect("valid regex"));
+    LazyLock::new(|| Regex::new(r"ほしい|決め|ください|お願い").expect("valid regex"));
 
 pub fn check(doc: &Document, state: &State, out: &mut Vec<Finding>) {
     if state.purpose != Some(Purpose::Decide) {
