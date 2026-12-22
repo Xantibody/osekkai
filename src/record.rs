@@ -125,16 +125,9 @@ fn delivered(lines: &Lines, out: &mut Vec<Finding>) {
 }
 
 /// Lint the text, or each reader's text, between `from` and `to`. What
-/// stands before the first declared reader is a text of its own: a reader
-/// whose declaration was forgotten.
+/// stands before the first reader is a text of its own.
 fn lint_texts(lines: &Lines, from: usize, to: usize, out: &mut Vec<Finding>) {
-    let readers: Vec<usize> = (from..to)
-        .filter(|&n| {
-            !lines.is_fenced(n)
-                && lines.get(n).starts_with("### ")
-                && declaration_follows(lines, n + 1, to)
-        })
-        .collect();
+    let readers = readers(lines, from, to);
     let first = readers.first().copied().unwrap_or(to);
     if readers.is_empty() || (from..first).any(|n| !lines.get(n).trim().is_empty()) {
         lint_text(lines, from, first, out);
@@ -143,6 +136,30 @@ fn lint_texts(lines: &Lines, from: usize, to: usize, out: &mut Vec<Finding>) {
         let next = readers.get(i + 1).copied().unwrap_or(to);
         lint_text(lines, head + 1, next, out);
     }
+}
+
+/// Lines of the `### <reader>` headings. A declaration right under one marks
+/// it. Where the first line is such a heading, the texts are split by reader,
+/// and a `###` that no `##` of the current text stands over is a reader too,
+/// its declaration forgotten. Under a `##` it is the text's own heading.
+fn readers(lines: &Lines, from: usize, to: usize) -> Vec<usize> {
+    let split = (from..to)
+        .map(|n| lines.get(n))
+        .find(|t| !t.trim().is_empty())
+        .is_some_and(|t| t.starts_with("### "));
+    let mut in_section = !split;
+    let mut out = Vec::new();
+    for n in (from..to).filter(|&n| !lines.is_fenced(n)) {
+        let line = lines.get(n);
+        if line.starts_with("## ") {
+            in_section = true;
+        } else if line.starts_with("### ") && (!in_section || declaration_follows(lines, n + 1, to))
+        {
+            out.push(n);
+            in_section = !split;
+        }
+    }
+    out
 }
 
 fn declaration_follows(lines: &Lines, from: usize, to: usize) -> bool {
