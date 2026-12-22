@@ -43,21 +43,23 @@ pub fn check(doc: &Document, state: &State, out: &mut Vec<Finding>) {
 
 /// Everything a node writes down: its words, link text and bare URLs, and
 /// also code and the targets of links and images. A reader who copies a
-/// command or follows a link meets the term there too.
+/// command or follows a link meets the term there too. The targets come
+/// after all the words, so a term that runs into a link's text stays whole.
 // AIDEV-NOTE: code and link targets were skipped at first, since a setting
 // name cannot be reworded; the author chose to search them as well.
 fn written_text(node: &Node) -> String {
-    let mut out = String::new();
+    let mut words = String::new();
+    let mut targets = String::new();
     walk(node, &mut |n| match n {
-        Node::Text(t) => out.push_str(&t.value),
-        Node::InlineCode(c) => push_apart(&mut out, &c.value),
-        Node::Code(c) => push_apart(&mut out, &c.value),
-        Node::Link(l) => push_apart(&mut out, &l.url),
-        Node::Image(i) => push_apart(&mut out, &i.url),
-        Node::Definition(d) => push_apart(&mut out, &d.url),
+        Node::Text(t) => words.push_str(&t.value),
+        Node::InlineCode(c) => push_apart(&mut words, &c.value),
+        Node::Code(c) => push_apart(&mut words, &c.value),
+        Node::Link(l) => push_apart(&mut targets, &l.url),
+        Node::Image(i) => push_apart(&mut targets, &i.url),
+        Node::Definition(d) => push_apart(&mut targets, &d.url),
         _ => {}
     });
-    out
+    words + &targets
 }
 
 /// Code and a target are set apart from the words around them, so a term is
